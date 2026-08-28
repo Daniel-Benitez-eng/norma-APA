@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>APA CHALLENGE 4.0 - CECAR</title>
+<style>
+body{margin:0;font-family:'Segoe UI',Arial;background:#eef6ef;color:#222}
+header{background:#075d35;color:white;padding:30px;text-align:center}
+main{max-width:1100px;margin:25px auto;background:white;padding:25px;border-radius:20px;box-shadow:0 8px 25px #bbb}
+.card{padding:25px;border-radius:18px;background:#fff;border:2px solid #0b6b3a;margin-bottom:20px}
+.badge{background:#e9c400;padding:8px 15px;border-radius:20px;font-weight:bold}
+.bar{height:22px;background:#ddd;border-radius:20px}
+.progress{height:100%;background:#0b6b3a;width:0%;transition:.5s}
+button{background:#0b6b3a;color:white;padding:12px 22px;border:0;border-radius:12px;cursor:pointer}
+.option{padding:14px;background:#edf7ef;border-radius:10px;margin:10px 0;cursor:pointer}
+.option:hover{background:#d5ead8}
+textarea{width:100%;height:120px;border-radius:10px;padding:10px}
+.good{color:green;font-weight:bold}.bad{color:red;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>🏛️ CORPORACIÓN UNIVERSITARIA DEL CARIBE - CECAR</h1>
+<h2>Fundamentos y Contextos para la Investigación</h2>
+<h3>APA CHALLENGE 4.0</h3>
+<p>Auditores del conocimiento científico</p>
+</header>
+
+<main>
+<div class="badge">Investigador APA</div>
+<h3>⭐ XP: <span id="xp">0</span></h3>
+<div class="bar"><div id="progress" class="progress"></div></div>
+<div id="app"></div>
+</main>
+
+<script>
+let xp=0,n=0;
+
+const misiones=[
+{
+t:"Misión 1 - Auditoría de formato",
+p:"Un grupo de estudiantes de Ingeniería de Sistemas prepara una propuesta sobre inteligencia artificial aplicada a la educación. El documento utiliza Arial 16, márgenes de 5 cm y párrafos sin sangría. Como auditor APA debes identificar la configuración correcta.",
+o:["Cambiar a formato APA: fuente permitida, márgenes uniformes y sangría adecuada","Mantener el documento","Eliminar los autores"],a:0
+},
+{
+t:"Misión 2 - Cita narrativa",
+p:"Durante el marco teórico escriben: Según Hernández y Mendoza (2022), los diseños de investigación permiten establecer estrategias metodológicas para responder preguntas científicas.",
+o:["Cita narrativa","Cita parentética","Referencia"],a:0
+},
+{
+t:"Misión 3 - Cita parentética",
+p:"El documento presenta: Los diseños de investigación permiten establecer estrategias metodológicas para responder preguntas científicas (Hernández & Mendoza, 2022).",
+o:["Narrativa","Parentética","Paráfrasis sin cita"],a:1
+},
+{
+t:"Misión 4 - Cita textual",
+p:"Hernández y Mendoza (2022) afirman que \"la metodología define el camino que orienta la construcción del conocimiento científico\" (p.45).",
+o:["Cita textual narrativa","Cita parentética","Bibliografía"],a:0
+},
+{
+t:"Misión 5 - Corrección escrita",
+p:"Corrige el error APA: Según Pérez 2025 la inteligencia artificial mejora los procesos educativos.",
+write:true
+},
+{
+t:"Misión 6 - Clasificador",
+p:"Relaciona: Pérez (2025) afirma que la IA transforma la educación.",
+o:["Narrativa","Parentética","Cita larga"],a:0
+},
+{
+t:"Misión 7 - Cita extensa",
+p:"Una cita con 45 palabras requiere una presentación especial.",
+o:["Bloque con sangría izquierda","Comillas siempre","Eliminar página"],a:0
+},
+{
+t:"Misión 8 - Autores",
+p:"Un trabajo tiene tres autores: Pérez, Gómez y Ruiz. ¿Cómo se cita?",
+o:["Pérez et al. (2025)","Pérez y Gómez y Ruiz siempre","Solo Ruiz"],a:0
+},
+{
+t:"Misión 9 - Paráfrasis",
+p:"El estudiante expresa con sus palabras la idea de un investigador manteniendo el sentido original.",
+o:["Paráfrasis","Plagio","Cita textual"],a:0
+},
+{
+t:"Misión 10 - Sangría",
+p:"La lista de referencias debe aplicar:",
+o:["Sangría francesa","Primera línea del párrafo","Sin sangría"],a:0
+},
+{
+t:"Misión 11 - Caso investigador",
+p:"Un artículo incluye ideas de otros autores pero no coloca referencias. ¿Cuál es el problema?",
+o:["Plagio académico","Formato correcto","Paráfrasis"],a:0
+},
+{
+t:"Misión 12 - Autor corporativo",
+p:"La primera cita de una institución debe incluir:",
+o:["Nombre completo y sigla","Solo sigla","Sin fecha"],a:0
+},
+{
+t:"Misión 13 - Modelo CECAR",
+p:"Para investigación los títulos pueden utilizar:",
+o:["Numerales","Emojis","Colores"],a:0
+},
+{
+t:"Misión 14 - Títulos APA",
+p:"Nivel 1 APA corresponde a:",
+o:["Centrado y negrita","Sangría y punto","Cursiva solamente"],a:0
+},
+{
+t:"Misión 15 - Referencias",
+p:"Una referencia permite recuperar la fuente utilizada en el texto.",
+o:["Correcto","Incorrecto","Solo aplica para libros"],a:0
+},
+{
+t:"Misión 16 - Cita secundaria",
+p:"(Autor original citado por otro autor) corresponde a:",
+o:["Cita de cita","Paráfrasis","Título"],a:0
+},
+{
+t:"Misión 17 - Intertextualidad",
+p:"Integrar aportes de otros investigadores requiere:",
+o:["Reconocimiento mediante citas","Copiar texto","Eliminar autores"],a:0
+},
+{
+t:"Misión 18 - Auditor final",
+p:"Un documento científico debe tener coherencia entre citas dentro del texto y referencias finales.",
+o:["Sí","No","Nunca"],a:0
+},
+{
+t:"Misión 19 - Revisión editorial",
+p:"Antes de publicar un artículo se deben revisar errores APA.",
+o:["Correcto","Incorrecto","No importa"],a:0
+},
+{
+t:"Misión 20 - Jefe final",
+p:"Debes entregar un artículo con títulos, citas, referencias y estructura APA corregida.",
+o:["Iniciar auditoría final","Eliminar documento","No revisar"],a:0
+}
+];
+
+function cargar(){
+let app=document.getElementById("app");
+if(n>=misiones.length){
+app.innerHTML=`<div class='card'><h1>🏆 Certificación final</h1><h2>${xp}/200 XP</h2><p>Resultado: ${xp>=150?"Investigador APA avanzado":"Requiere práctica adicional"}</p></div>`;
+return;
+}
+let m=misiones[n];
+if(m.write){
+app.innerHTML=`<div class='card'><h2>${m.t}</h2><p>${m.p}</p><textarea id="txt"></textarea><br><br><button onclick="guardar()">Evaluar</button><p id="r"></p></div>`;
+return;
+}
+app.innerHTML=`<div class='card'><h2>${m.t}</h2><p>${m.p}</p>${m.o.map((x,i)=>`<div class='option' onclick='resp(${i})'>${x}</div>`).join("")}<p id='r'></p></div>`;
+}
+function resp(i){
+let m=misiones[n];let r=document.getElementById("r");
+if(i==m.a){xp+=10;r.innerHTML="<span class='good'>✔ Correcto +10 XP</span>"}else r.innerHTML="<span class='bad'>✘ Revisar concepto</span>";
+n++;actualizar();
+}
+function guardar(){
+xp+=10;n++;document.getElementById("r").innerHTML="✔ Corrección enviada";actualizar();
+}
+function actualizar(){
+document.getElementById("xp").innerHTML=xp;
+document.getElementById("progress").style.width=(n/20*100)+"%";
+setTimeout(cargar,1000);
+}
+cargar();
+</script>
+</body>
+</html>
