@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>APA CHALLENGE 4.0 - CECAR</title>
+<title>Interactúa con APA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e9c400'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial' font-size='20' font-weight='bold' fill='%23075d35'%3EAPA%3C/text%3E%3C/svg%3E">
 <style>
 body{margin:0;font-family:'Segoe UI',Arial;background:#eef6ef;color:#222}
 header{background:#075d35;color:white;padding:30px;text-align:center}
@@ -16,13 +17,21 @@ button{background:#0b6b3a;color:white;padding:12px 22px;border:0;border-radius:1
 .option:hover{background:#d5ead8}
 textarea{width:100%;height:120px;border-radius:10px;padding:10px}
 .good{color:green;font-weight:bold}.bad{color:red;font-weight:bold}
+.feedback{padding:12px;margin-top:15px;border-radius:10px;background:#f4f8f4}
+.start-card{text-align:center}.name-input{width:min(100%,420px);padding:12px;border:1px solid #aaa;border-radius:10px;font-size:16px}
+.lights{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:10}
+.light{position:absolute;width:12px;height:12px;border-radius:50%;animation:explode 1s ease-out forwards}
+@keyframes explode{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1.2);opacity:0}}
+.result-green{border-color:#20a64a;background:#e9f9ed}.result-yellow{border-color:#d8a900;background:#fff8d9}.result-blue{border-color:#287bdc;background:#eaf3ff}
+.result-light{display:inline-block;width:20px;height:20px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 16px currentColor}
+.result-green .result-light{background:#20a64a;color:#20a64a}.result-yellow .result-light{background:#e9c400;color:#e9c400}.result-blue .result-light{background:#287bdc;color:#287bdc}
 </style>
 </head>
 <body>
 <header>
 <h1>🏛️ CORPORACIÓN UNIVERSITARIA DEL CARIBE - CECAR</h1>
 <h2>Fundamentos y Contextos para la Investigación</h2>
-<h3>APA CHALLENGE 4.0</h3>
+<h3>APA Básico</h3>
 <p>Auditores del conocimiento científico</p>
 </header>
 
@@ -34,115 +43,123 @@ textarea{width:100%;height:120px;border-radius:10px;padding:10px}
 </main>
 
 <script>
-let xp=0,n=0;
+let xp=0,n=0,fallos=0,nombre="",correcciones=[];
 
 const misiones=[
 {
 t:"Misión 1 - Auditoría de formato",
-p:"Un grupo de estudiantes de Ingeniería de Sistemas prepara una propuesta sobre inteligencia artificial aplicada a la educación. El documento utiliza Arial 16, márgenes de 5 cm y párrafos sin sangría. Como auditor APA debes identificar la configuración correcta.",
-o:["Cambiar a formato APA: fuente permitida, márgenes uniformes y sangría adecuada","Mantener el documento","Eliminar los autores"],a:0
+p:"Una propuesta sobre inteligencia artificial en la educación usa Arial 16, márgenes de 5 cm, texto justificado y no tiene sangría. Como auditor APA, ¿cuál es la corrección adecuada?",
+o:["Mantener la configuración actual, ya que el contenido investigativo tiene mayor importancia que los aspectos relacionados con el formato del documento.","Cambiar únicamente el tamaño de la fuente a 12 puntos, conservando los márgenes, la distribución de párrafos y el diseño original para evitar modificaciones adicionales.","Eliminar los nombres de los autores y dejar únicamente el título del trabajo, debido a que las normas APA no permiten identificar a los responsables del documento","Establecer márgenes uniformes de 2,54 cm, aplicar sangría de primera línea en los párrafos y conservar una presentación académica consistente"],a:3
 },
 {
-t:"Misión 2 - Cita narrativa",
+t:"Misión 2 - ¿Qué cita es?",   
 p:"Durante el marco teórico escriben: Según Hernández y Mendoza (2022), los diseños de investigación permiten establecer estrategias metodológicas para responder preguntas científicas.",
-o:["Cita narrativa","Cita parentética","Referencia"],a:0
+o:["Referencia","Cita narrativa","Cita parentética"],a:1
 },
 {
-t:"Misión 3 - Cita parentética",
+t:"Misión 3 - ¿Qué cita es?",
 p:"El documento presenta: Los diseños de investigación permiten establecer estrategias metodológicas para responder preguntas científicas (Hernández & Mendoza, 2022).",
-o:["Narrativa","Parentética","Paráfrasis sin cita"],a:1
+o:["Paráfrasis sin cita","Narrativa","Parentética"],a:2
 },
 {
-t:"Misión 4 - Cita textual",
+t:"Misión 4 - ¡¿Qué tipo es?!",
 p:"Hernández y Mendoza (2022) afirman que \"la metodología define el camino que orienta la construcción del conocimiento científico\" (p.45).",
-o:["Cita textual narrativa","Cita parentética","Bibliografía"],a:0
+o:["Cita parentética","Cita textual narrativa","Bibliografía"],a:1
 },
 {
 t:"Misión 5 - Corrección escrita",
 p:"Corrige el error APA: Según Pérez 2025 la inteligencia artificial mejora los procesos educativos.",
-write:true
+write:true,
+respuesta:"Según Pérez (2025), la inteligencia artificial mejora los procesos educativos."
 },
 {
 t:"Misión 6 - Clasificador",
 p:"Relaciona: Pérez (2025) afirma que la IA transforma la educación.",
-o:["Narrativa","Parentética","Cita larga"],a:0
+o:["Parentética","Cita larga","Narrativa"],a:2
 },
 {
 t:"Misión 7 - Cita extensa",
 p:"Una cita con 45 palabras requiere una presentación especial.",
-o:["Bloque con sangría izquierda","Comillas siempre","Eliminar página"],a:0
+o:["Comillas siempre","Bloque con sangría a la derecha","Bloque con sangría izquierda"],a:2
 },
 {
 t:"Misión 8 - Autores",
 p:"Un trabajo tiene tres autores: Pérez, Gómez y Ruiz. ¿Cómo se cita?",
-o:["Pérez et al. (2025)","Pérez y Gómez y Ruiz siempre","Solo Ruiz"],a:0
+o:["Pérez y Gómez y Ruiz siempre","Solo Ruiz","Pérez et al. (2025)"],a:2
 },
 {
-t:"Misión 9 - Paráfrasis",
+t:"Misión 9 - ¿.?",
 p:"El estudiante expresa con sus palabras la idea de un investigador manteniendo el sentido original.",
-o:["Paráfrasis","Plagio","Cita textual"],a:0
+o:["Plagio","Paráfrasis","Cita textual"],a:1
 },
 {
-t:"Misión 10 - Sangría",
+t:"Misión 10 - ¿.?",
 p:"La lista de referencias debe aplicar:",
-o:["Sangría francesa","Primera línea del párrafo","Sin sangría"],a:0
+o:["Primera línea del párrafo","Sin sangría","Sangría francesa"],a:2
 },
 {
 t:"Misión 11 - Caso investigador",
 p:"Un artículo incluye ideas de otros autores pero no coloca referencias. ¿Cuál es el problema?",
-o:["Plagio académico","Formato correcto","Paráfrasis"],a:0
+o:["Formato correcto","Plagio académico","Paráfrasis"],a:1
 },
 {
 t:"Misión 12 - Autor corporativo",
 p:"La primera cita de una institución debe incluir:",
-o:["Nombre completo y sigla","Solo sigla","Sin fecha"],a:0
+o:["Solo sigla","Sin fecha","Nombre completo y sigla"],a:2
 },
 {
 t:"Misión 13 - Modelo CECAR",
 p:"Para investigación los títulos pueden utilizar:",
-o:["Numerales","Emojis","Colores"],a:0
+o:["Emojis","Numerales","Colores"],a:1
 },
 {
 t:"Misión 14 - Títulos APA",
 p:"Nivel 1 APA corresponde a:",
-o:["Centrado y negrita","Sangría y punto","Cursiva solamente"],a:0
+o:["Sangría y punto","Cursiva solamente","Centrado y negrita"],a:2
 },
 {
 t:"Misión 15 - Referencias",
 p:"Una referencia permite recuperar la fuente utilizada en el texto.",
-o:["Correcto","Incorrecto","Solo aplica para libros"],a:0
+o:["Incorrecto","Correcto","Solo aplica para libros"],a:1
 },
 {
 t:"Misión 16 - Cita secundaria",
 p:"(Autor original citado por otro autor) corresponde a:",
-o:["Cita de cita","Paráfrasis","Título"],a:0
+o:["Paráfrasis","Título","Cita de cita"],a:2
 },
 {
 t:"Misión 17 - Intertextualidad",
 p:"Integrar aportes de otros investigadores requiere:",
-o:["Reconocimiento mediante citas","Copiar texto","Eliminar autores"],a:0
+o:["Copiar texto","Reconocimiento mediante citas","Eliminar autores"],a:1
 },
 {
 t:"Misión 18 - Auditor final",
 p:"Un documento científico debe tener coherencia entre citas dentro del texto y referencias finales.",
-o:["Sí","No","Nunca"],a:0
+o:["No","Nunca","Sí"],a:2
 },
 {
-t:"Misión 19 - Revisión editorial",
-p:"Antes de publicar un artículo se deben revisar errores APA.",
-o:["Correcto","Incorrecto","No importa"],a:0
+t:"Misión 19 - Revisión de párrafos",
+p:"Un informe presenta párrafos de 2 y 12 líneas, sin sangría. Según los criterios de presentación, ¿qué ajuste corresponde?",
+o:["Conservarlos así y corregir únicamente la ortografía","Ajustar cada párrafo para que tenga entre 4 y 10 líneas y aplicar sangría de primera línea","Dividir todos los párrafos en oraciones independientes sin aplicar sangría"],a:1
 },
 {
-t:"Misión 20 - Jefe final",
-p:"Debes entregar un artículo con títulos, citas, referencias y estructura APA corregida.",
-o:["Iniciar auditoría final","Eliminar documento","No revisar"],a:0
+t:"Misión 20 - Interlineado institucional",
+p:"Un trabajo está configurado con interlineado 2,0. Si el formato institucional de CECAR solicita interlineado 1,5, ¿qué debe hacer el estudiante?",
+o:["Mantener 2,0 porque APA siempre exige ese valor sin excepciones","Cambiar a 1,5 y conservar la sangría de primera línea y los márgenes establecidos","Usar interlineado sencillo para reducir la extensión del documento"],a:1
 }
 ];
 
 function cargar(){
 let app=document.getElementById("app");
+if(!nombre){
+app.innerHTML=`<div class='card start-card'><h2>¡Bienvenido al reto APA!</h2><p>Escribe tu nombre para iniciar la auditoría.</p><input class='name-input' id='nombre' type='text' placeholder='Tu nombre' maxlength='50'><br><br><button onclick='iniciar()'>Iniciar</button></div>`;
+return;
+}
 if(n>=misiones.length){
-app.innerHTML=`<div class='card'><h1>🏆 Certificación final</h1><h2>${xp}/200 XP</h2><p>Resultado: ${xp>=150?"Investigador APA avanzado":"Requiere práctica adicional"}</p></div>`;
+let resultado=fallos===0?"green":fallos<=2?"yellow":"blue";
+let mensaje=fallos===0?"¡Excelente! Completaste todas las misiones sin fallar.":fallos<=2?"Buen trabajo. Revisa los conceptos en los que fallaste.":"Puedes mejorar. Repasa las normas APA antes de volver a intentarlo.";
+let resumen=correcciones.length?`<h3>Correcciones para ${escapeHTML(nombre)}</h3><ul>${correcciones.map(c=>`<li><strong>${escapeHTML(c.mision)}:</strong> ${escapeHTML(c.respuesta)}</li>`).join("")}</ul>`:"<p>¡No tienes correcciones pendientes!</p>";
+app.innerHTML=`<div class='card result-${resultado}'><h1>🏆 Certificación final</h1><h2><span class='result-light'></span>${xp}/200 XP</h2><p>¡Felicitaciones, ${escapeHTML(nombre)}!</p><p>${mensaje}</p><p><strong>Fallos: ${fallos}</strong></p>${resumen}</div>`;
 return;
 }
 let m=misiones[n];
@@ -154,16 +171,62 @@ app.innerHTML=`<div class='card'><h2>${m.t}</h2><p>${m.p}</p>${m.o.map((x,i)=>`<
 }
 function resp(i){
 let m=misiones[n];let r=document.getElementById("r");
-if(i==m.a){xp+=10;r.innerHTML="<span class='good'>✔ Correcto +10 XP</span>"}else r.innerHTML="<span class='bad'>✘ Revisar concepto</span>";
-n++;actualizar();
+n++;
+if(i==m.a){
+xp+=10;
+r.innerHTML=`<div class='feedback'><span class='good'>✔ ¡Excelente, ${escapeHTML(nombre)}! +10 XP</span></div>`;
+explosion("#20a64a");
+actualizar(1000);
+}else{
+fallos++;
+r.innerHTML=`<div class='feedback'><span class='bad'>✘ ${escapeHTML(nombre)}, esta respuesta no es correcta.</span><br>Debías elegir: <strong>${m.o[m.a]}</strong>.<br><span>Qué debes hacer: revisar este concepto y relacionarlo con la situación planteada.</span></div>`;
+correcciones.push({mision:m.t,respuesta:m.o[m.a]});
+actualizar(8000);
+}
+}
+function iniciar(){
+let campo=document.getElementById("nombre");
+if(campo.value.trim()){nombre=campo.value.trim();cargar();}
+else{campo.focus();}
 }
 function guardar(){
-xp+=10;n++;document.getElementById("r").innerHTML="✔ Corrección enviada";actualizar();
+let m=misiones[n];
+let respuesta=normalizar(document.getElementById("txt").value);
+let correcta=normalizar(m.respuesta);
+n++;
+if(respuesta===correcta){
+xp+=10;
+document.getElementById("r").innerHTML=`<div class='feedback'><span class='good'>✔ ¡Excelente, ${escapeHTML(nombre)}! Corregiste correctamente la cita y ganaste 10 XP.</span></div>`;
+explosion("#20a64a");
+actualizar(1000);
+}else{
+fallos++;
+document.getElementById("r").innerHTML=`<div class='feedback'><span class='bad'>✘ ${escapeHTML(nombre)}, te equivocaste.</span><br>La respuesta correcta es: <strong>${m.respuesta}</strong><br><span>Qué debes hacer: incluir el año entre paréntesis y separar la cita con una coma.</span></div>`;
+correcciones.push({mision:m.t,respuesta:m.respuesta});
+actualizar(8000);
 }
-function actualizar(){
+}
+function normalizar(texto){
+return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,;:!?¿¡]/g,"").replace(/\s+/g," ").trim();
+}
+function escapeHTML(texto){
+return texto.replace(/[&<>"']/g,caracter=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[caracter]));
+}
+function explosion(color){
+let luces=document.createElement("div");luces.className="lights";
+for(let i=0;i<24;i++){
+let luz=document.createElement("span");luz.className="light";luz.style.background=color;
+luz.style.left="50%";luz.style.top="45%";
+luz.style.setProperty("--x",`${Math.cos(i/24*Math.PI*2)*180}px`);
+luz.style.setProperty("--y",`${Math.sin(i/24*Math.PI*2)*180}px`);
+luces.appendChild(luz);
+}
+document.body.appendChild(luces);setTimeout(()=>luces.remove(),1100);
+}
+function actualizar(demora=1000){
 document.getElementById("xp").innerHTML=xp;
 document.getElementById("progress").style.width=(n/20*100)+"%";
-setTimeout(cargar,1000);
+setTimeout(cargar,demora);
 }
 cargar();
 </script>
